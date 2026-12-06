@@ -52,5 +52,11 @@
     "escape_rate": "4%",
     "mttr": "1.0 days",
     "coverage": "96%"
+  },
+  {
+    "date": "2026-12-02",
+    "escape_rate": "4%",
+    "mttr": "1.0 days",
+    "coverage": "96%"
   }
 ]
