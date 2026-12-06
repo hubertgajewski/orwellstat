@@ -22,6 +22,8 @@ The lockfile also selects patched `undici`, `ip-address`, and `qs` releases. Ref
 
 Bruno 4.2.0 also requires overrides for `axios` (`>=1.20.0 <2`) and `js-yaml` (`>=4.3.2 <5`) to clear the high-severity audit gate. These select patched releases for [Axios advisories](https://github.com/advisories/GHSA-c29m-xwm3-cm6r) and [GHSA-2883-xcg3-v3hh](https://github.com/advisories/GHSA-2883-xcg3-v3hh) while staying within the existing major versions. Keep these overrides until Bruno selects patched versions itself, and regenerate `bruno/package-lock.json` whenever changing them. Moderate-severity findings may remain; the CI threshold is unchanged.
 
+Bruno CLI 4.4.0 pulls in `@usebruno/requests`, which pins `ws` to `8.21.3`. The scoped override selects `ws@8.23.0` to address [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). Remove the override when Bruno selects a patched version itself.
+
 `bruno/.env` must live at the collection root. Bruno CLI reads secrets from that file, not from environment directories.
 
 Required keys:
