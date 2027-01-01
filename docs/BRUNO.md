@@ -20,9 +20,19 @@ Azure Identity's transitive `@azure/msal-node` dependency is overridden to `>=7.
 
 The lockfile also selects patched `undici`, `ip-address`, and `qs` releases. Refresh compatible transitive dependencies with `npm audit fix --package-lock-only --ignore-scripts`, then run `npm ci`, `npm audit --audit-level=high`, and the staging collection. Avoid `npm audit fix --force`, which currently proposes downgrading Bruno to address remaining moderate findings.
 
-Bruno 4.2.0 also requires overrides for `axios` (`>=1.20.0 <2`) and `js-yaml` (`>=4.3.2 <5`) to clear the high-severity audit gate. These select patched releases for [Axios advisories](https://github.com/advisories/GHSA-c29m-xwm3-cm6r) and [GHSA-2883-xcg3-v3hh](https://github.com/advisories/GHSA-2883-xcg3-v3hh) while staying within the existing major versions. Keep these overrides until Bruno selects patched versions itself, and regenerate `bruno/package-lock.json` whenever changing them. Moderate-severity findings may remain; the CI threshold is unchanged.
+Bruno 4.4.0 also requires these overrides to clear the high-severity audit gate:
 
-Bruno CLI 4.4.0 pulls in `@usebruno/requests`, which pins `ws` to `8.21.3`. The scoped override selects `ws@8.23.0` to address [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). Remove the override when Bruno selects a patched version itself.
+| Package | Override | Advisory | Scope |
+| --- | --- | --- | --- |
+| `axios` | `>=1.23.0 <2` | [GHSA-6746-99mh-37fc](https://github.com/advisories/GHSA-6746-99mh-37fc), [GHSA-26pv-57r2-4g6r](https://github.com/advisories/GHSA-26pv-57r2-4g6r) | All dependents |
+| `js-yaml` | `>=4.3.3 <5` | [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j) | All dependents |
+| `ws` | `>=8.23.4 <9` | [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234) and related | `@usebruno/requests` |
+| `parse5` | `>=8.1.1 <9` | [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84) | All dependents |
+| `domutils` | `>=4.1.2 <5` | [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) and related | All dependents |
+
+Keep each override until Bruno selects a patched version itself, and regenerate `bruno/package-lock.json` whenever changing them. Moderate-severity findings may remain; the CI threshold is unchanged.
+
+**Do not use `cheerio` in collection scripts while the `domutils` override is in place.** `cheerio` 1.2.0 needs `domutils` 3, which has no patched release, so its selectors throw `adapter.isTag is not a function` with `domutils` 4. This collection does not use `cheerio`. Remove the override when `cheerio` supports `domutils` 4.
 
 `bruno/.env` must live at the collection root. Bruno CLI reads secrets from that file, not from environment directories.
 
