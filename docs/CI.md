@@ -58,6 +58,13 @@ Root scripts support CI workflows, hooks, and generated reports:
 
 `.github/workflows/playwright-typescript.yml` runs on push/PR to `main`/`master`, Sunday schedule, and `workflow_dispatch`. It uses `working-directory: playwright/typescript` and is gated by `vars.PLAYWRIGHT_TYPESCRIPT == 'true'`.
 
+Skipped changes:
+
+- A push or PR does not start this workflow or `playwright-real-credential.yml` when every changed file matches `mcp/**`, `bruno/**`, `docs/**`, `**/*.md`, or `quality-metrics-history.json`. The browser suite uses none of these files, and skipping them keeps parallel dependency PRs from overloading staging.
+- A change that also touches any other path starts both workflows. The filter is a `paths-ignore` list, so new paths run the suite until they are added to it.
+- The Sunday schedule and `workflow_dispatch` ignore the filter.
+- Keep the list identical under `push` and `pull_request` in both workflow files.
+
 Run shape:
 
 - Matrix strategy with `fail-fast: false`.
@@ -117,7 +124,7 @@ To generate Linux baselines for a feature branch, run "Playwright Typescript Tes
 
 ## Real-Credential Isolation
 
-`.github/workflows/playwright-real-credential.yml` runs the single `zone-admin.spec.ts` password-mismatch regression under `playwright.config.real-credential.ts`.
+`.github/workflows/playwright-real-credential.yml` runs the single `zone-admin.spec.ts` password-mismatch regression under `playwright.config.real-credential.ts`. It has the same triggers and skipped changes as [Playwright Typescript Tests](#playwright-typescript-tests).
 
 Purpose:
 
