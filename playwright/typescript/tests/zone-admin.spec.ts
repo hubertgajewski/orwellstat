@@ -10,6 +10,7 @@ import { AdminPage } from '@pages/authenticated/admin.page';
 import { HitsPage } from '@pages/authenticated/hits.page';
 import { fireTrackingHit, TRACKING_FIXTURES } from '@utils/track-hit.util';
 import { requireCredentials, requireRealEmail } from '@utils/env.util';
+import { ensureSeedingTimeout } from '@utils/seeding-timeout.util';
 
 // Email address used for the mutating change-email test. example.com is the
 // IANA-reserved domain for documentation, never resolves to a real inbox, and
@@ -427,6 +428,8 @@ test.describe(
       baseURL,
     }, testInfo) => {
       if (!baseURL) throw new Error('baseURL must be set in playwright.config.ts');
+      // fireTrackingHit() raises the limit too, but only after the form submit below.
+      ensureSeedingTimeout(testInfo);
       const admin = new AdminPage(page);
 
       // Flip the cookie-block radio to "Tak" and submit. The server response sets a
