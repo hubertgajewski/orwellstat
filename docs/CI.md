@@ -31,6 +31,32 @@ inputs.runner || vars.RUNNER || 'ubuntu-latest'
 
 Use [CI_LOCAL.md](CI_LOCAL.md) for self-hosted runner setup, security model, and local `act` commands.
 
+## Environment Reachability Check
+
+Some GitHub-hosted runners get no response from staging while other jobs in the same run connect normally. `.github/actions/check-environment-reachable` makes such a job fail within 60 seconds instead of reporting misleading test failures.
+
+These jobs run it right after checkout, before installing anything:
+
+- `auth-setup` in `playwright-typescript.yml`
+- every shard in `playwright-run.yml`
+- `playwright-real-credential.yml`
+- `bruno.yml`
+
+Behavior:
+
+- It requests the base URL for the job's `vars.ENV` value and no other host. It connects directly and ignores proxy settings, so a self-hosted runner that needs a proxy fails the check. Any value except `staging` or `production` fails the job.
+- Any HTTP status passes, including 401 from Basic Auth.
+- It tries 3 times, 5 seconds apart. Each attempt is limited to 15 seconds.
+- It sends no credentials and logs only the URL, the status code, and `curl` connection errors.
+
+If a job fails with **Environment unreachable**:
+
+1. Choose **Re-run failed jobs**. Each re-run job gets a new GitHub-hosted runner.
+2. If every job fails this way, or the re-run fails too, check whether the environment itself is down.
+3. On a self-hosted runner, check that machine's network connection, because a re-run can use the same machine.
+
+The check runs once per job, so a connection lost later still appears as test failures. A manual run with `ref` needs a branch that contains the action. Under `act`, set `ENV` as described in [CI_LOCAL.md](CI_LOCAL.md#usage).
+
 ## Automation Scripts
 
 Root scripts support CI workflows, hooks, and generated reports:
@@ -47,6 +73,7 @@ Root scripts support CI workflows, hooks, and generated reports:
 | `scripts/test_generate_quality_metrics.py`                  | Unit tests for generated quality-metrics behavior                                                                      |
 | `scripts/test_self_healing.py`                              | Unit tests for self-healing loop prevention, classification, redaction, and AI boundaries                              |
 | `scripts/test_runner_scripts.py`                            | Unit tests for self-hosted runner setup/removal scripts                                                                |
+| `scripts/test_check_environment_reachable.py`               | Unit tests for the environment reachability check and its use in the test workflows                                    |
 | `scripts/run_pinned_hook.sh`                                | Shared pinned-hash launcher for Claude/Codex PreToolUse hook scripts                                                   |
 | `scripts/shell_c_option_utils.py`                           | Shared `-c` / clustered short-option parsing helpers for hook scripts                                                  |
 | `scripts/verify_playwright_cli_hook.py`                     | Pinned PreToolUse helper that blocks direct Playwright CLI invocations and directs agents to `playwright-report-mcp`   |

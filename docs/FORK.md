@@ -16,6 +16,8 @@ Update the target environments in [playwright.config.ts](../playwright/typescrip
 - [production.bru](../bruno/environments/production.bru) — replace `baseUrl`
 - [staging.bru](../bruno/environments/staging.bru) — replace `baseUrl`
 
+Then replace the same URLs in [check.sh](../.github/actions/check-environment-reachable/check.sh), which CI uses to check that the environment responds.
+
 2. Authentication flow
 
 If your app logs in differently, update:

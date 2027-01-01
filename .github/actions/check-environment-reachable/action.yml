@@ -1,0 +1,16 @@
+name: Check Environment Reachable
+description: Fail fast when the runner gets no HTTP response from the target environment.
+
+inputs:
+  env:
+    description: Target environment name (staging or production); pass the same vars.ENV the tests use.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Check that the environment responds
+      shell: bash
+      env:
+        TARGET_ENV: ${{ inputs.env }}
+      run: bash "${GITHUB_ACTION_PATH}/check.sh"
