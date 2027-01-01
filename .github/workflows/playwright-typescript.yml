@@ -1,9 +1,24 @@
 name: Playwright Typescript Tests
 on:
+  # Skip changes the browser suite cannot observe, so parallel dependency PRs do not overload
+  # staging. This is an ignore list, not an allow list, so an unlisted new path still runs the suite.
+  # Keep both lists identical to each other and to those in playwright-real-credential.yml.
   push:
     branches: [main, master]
+    paths-ignore:
+      - "mcp/**"
+      - "bruno/**"
+      - "docs/**"
+      - "**/*.md"
+      - "quality-metrics-history.json"
   pull_request:
     branches: [main, master]
+    paths-ignore:
+      - "mcp/**"
+      - "bruno/**"
+      - "docs/**"
+      - "**/*.md"
+      - "quality-metrics-history.json"
   schedule:
     # Runs at 03:00 UTC every Sunday
     - cron: "0 3 * * 0"
