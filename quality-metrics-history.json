@@ -58,5 +58,11 @@
     "escape_rate": "4%",
     "mttr": "1.0 days",
     "coverage": "96%"
+  },
+  {
+    "date": "2027-01-01",
+    "escape_rate": "4%",
+    "mttr": "1.0 days",
+    "coverage": "96%"
   }
 ]
