@@ -1,15 +1,15 @@
 # Quality Metrics
 
-> Last updated: 2026-12-02
+> Last updated: 2027-01-01
 
 ## Defect Escape Rate
 
 | Discovery method | Count |
 |-----------------|-------|
-| Found by automated tests | 36 |
+| Found by automated tests | 38 |
 | Found by manual testing (staging) | 17 |
 | Found in production | 2 |
-| **Total bugs** | **55** |
+| **Total bugs** | **57** |
 | **Escape rate** | **4%** |
 
 ## Mean Time To Resolve
@@ -65,3 +65,4 @@
 | 2026-10-01 | 4% | 1.0 days | 96% |
 | 2026-11-01 | 4% | 1.0 days | 96% |
 | 2026-12-02 | 4% | 1.0 days | 96% |
+| 2027-01-01 | 4% | 1.0 days | 96% |
