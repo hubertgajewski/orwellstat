@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { type Page, type TestInfo } from '@fixtures/base.fixture';
 import { ScriptsPage } from '@pages/authenticated/scripts.page';
 import { loadEnv } from '@utils/env.util';
+import { ensureSeedingTimeout } from '@utils/seeding-timeout.util';
 
 loadEnv(import.meta.url, 3);
 
@@ -37,6 +38,8 @@ export async function fireTrackingHit(
   variant: TrackingFixture,
   testInfo: TestInfo
 ): Promise<{ runMarker: string }> {
+  ensureSeedingTimeout(testInfo);
+
   const trackingUrlPrefix = `${baseURL}/scripts/`;
 
   // Pull the live snippet from /zone/scripts/ so the fixture uses the exact code the
