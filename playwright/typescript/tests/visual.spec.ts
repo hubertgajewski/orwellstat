@@ -57,6 +57,28 @@ async function visibleLoggedInUsername(page: Page): Promise<Locator> {
   return username;
 }
 
+// Submitting the style form reloads the page, and the username is visible before the images
+// have loaded. Images without width/height attributes then change the page height while the
+// screenshot is being taken. Start waiting for the load event before the click so the old
+// page cannot satisfy it. The load event also fires when an image fails, so check for broken
+// images here to report them by URL instead of as a screenshot size mismatch.
+async function applyStyleAndWaitForImages(
+  page: Page,
+  style: (typeof ALL_STYLES)[number]
+): Promise<void> {
+  await page.getByRole('combobox', { name: STYLE_SELECTOR, exact: true }).selectOption(style);
+  await Promise.all([
+    page.waitForEvent('load'),
+    page.getByRole('button', { name: STYLE_SELECTOR, exact: true }).click(),
+  ]);
+  const brokenImages = await page.evaluate<string[]>(() =>
+    Array.from(document.images)
+      .filter((img) => !img.complete || img.naturalWidth === 0)
+      .map((img) => img.src)
+  );
+  expect(brokenImages, 'images that failed to load').toEqual([]);
+}
+
 test('home page visual regression', { tag: '@regression' }, async ({ page }) => {
   await page.goto(HomePage.url);
   const username = await visibleLoggedInUsername(page);
@@ -71,9 +93,8 @@ test('home page visual regression', { tag: '@regression' }, async ({ page }) => 
 for (const style of ALL_STYLES) {
   test(`home page visual regression - ${style} style`, { tag: '@regression' }, async ({ page }) => {
     await page.goto(HomePage.url);
-    await page.getByRole('combobox', { name: STYLE_SELECTOR }).selectOption(style);
-    await page.getByRole('button', { name: STYLE_SELECTOR }).click();
     try {
+      await applyStyleAndWaitForImages(page, style);
       const username = await visibleLoggedInUsername(page);
       await expect(page).toHaveScreenshot({
         fullPage: true,
@@ -100,9 +121,8 @@ for (const style of ALL_STYLES) {
     { tag: '@regression' },
     async ({ page }) => {
       await page.goto(AboutSystemPage.url);
-      await page.getByRole('combobox', { name: STYLE_SELECTOR }).selectOption(style);
-      await page.getByRole('button', { name: STYLE_SELECTOR }).click();
       try {
+        await applyStyleAndWaitForImages(page, style);
         const username = await visibleLoggedInUsername(page);
         await expect(page).toHaveScreenshot({ fullPage: true, mask: [username] });
       } finally {
@@ -124,9 +144,8 @@ for (const style of ALL_STYLES) {
     { tag: '@regression' },
     async ({ page }) => {
       await page.goto(ContactPage.url);
-      await page.getByRole('combobox', { name: STYLE_SELECTOR }).selectOption(style);
-      await page.getByRole('button', { name: STYLE_SELECTOR }).click();
       try {
+        await applyStyleAndWaitForImages(page, style);
         const username = await visibleLoggedInUsername(page);
         await expect(page).toHaveScreenshot({ fullPage: true, mask: [username] });
       } finally {
