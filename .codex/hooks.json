@@ -41,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "INPUT=$(cat); CMD=$(printf '%s' \"$INPUT\" | jq -r '.tool_input.command // empty'); case \"$CMD\" in *git*|*send-pack*|*\\'*|*\\\"*|*\\\\*|*';'*|*'&'*|*'|'*|*'<'*|*'>'*|*'$'*|*'('*|*')'*|*'{'*|*'}'*|*'='*|*'`'*) ;; *) exit 0;; esac; ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; printf '%s' \"$INPUT\" | \"$ROOT/scripts/run_pinned_hook.sh\" scripts/verify_commit_command_hook.py a0a57b05707532855e41e8da8c542ba13bd3565b04d29f7517a1162815a0dd63 --",
+            "command": "INPUT=$(cat); CMD=$(printf '%s' \"$INPUT\" | jq -r '.tool_input.command // empty'); case \"$CMD\" in *git*|*send-pack*|*\\'*|*\\\"*|*\\\\*|*';'*|*'&'*|*'|'*|*'<'*|*'>'*|*'$'*|*'('*|*')'*|*'{'*|*'}'*|*'='*|*'`'*) ;; *) exit 0;; esac; ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; printf '%s' \"$INPUT\" | \"$ROOT/scripts/run_pinned_hook.sh\" scripts/verify_commit_command_hook.py d1dcdd76d23f4f18f7077319823a01597a65d5844738a040e9d2794af3390eb2 --",
             "timeout": 60,
             "statusMessage": "Verifying types and format before push..."
           },
