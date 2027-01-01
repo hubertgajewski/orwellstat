@@ -100,6 +100,7 @@ The bootstrap CSRF token is captured once. It is not refreshed after `login-vali
 Behavior:
 
 - Uses workflow-level concurrency group `${{ github.workflow }}-${{ github.ref }}` with `cancel-in-progress: true`.
+- Checks that the environment responds before installing dependencies. See [Environment Reachability Check](CI.md#environment-reachability-check).
 - Writes required secrets, including staging Basic Auth, into `bruno/.env`.
 - Runs `bru run --env "$ENV"` where `ENV` is driven by the selected GitHub Environment.
 - Removes `bruno/.env` in a cleanup step with `if: always()` so plaintext credentials do not remain on the runner filesystem.

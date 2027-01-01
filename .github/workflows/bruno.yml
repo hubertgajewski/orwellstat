@@ -36,6 +36,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Check environment is reachable
+        uses: ./.github/actions/check-environment-reachable
+        with:
+          env: ${{ vars.ENV }}
+
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
