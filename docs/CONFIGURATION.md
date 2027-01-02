@@ -63,9 +63,21 @@ In CI, secret values are injected through GitHub Actions secrets and environment
 | `ORWELLSTAT_EMAIL`                                   | Admin mutating-settings tests run                            |
 | `BASIC_AUTH_USER`, `BASIC_AUTH_PASSWORD`             | Staging runs                                                 |
 | `ORWELLSTAT_DRAIN_TOKEN`                             | Tracking-hit seeding is exercised                            |
+| `AUTH_STATE_KEY`                                     | Playwright jobs share one login (see below)                  |
 | `ANTHROPIC_API_KEY`                                  | Native Anthropic diagnosis/review/self-healing is enabled    |
 | `GEMINI_API_KEY`                                     | Gemini diagnosis/self-healing is enabled                     |
 | `OPENROUTER_API_KEY`                                 | Anthropic-compatible proxy is configured for the PR reviewer |
+
+### Login State Key
+
+`AUTH_STATE_KEY` encrypts the login state that the `auth-setup` job passes to the Playwright test jobs. It is used only in CI, so it is not in `.env.example`. Use a random value, never a password or a key used elsewhere. Add it to both GitHub Environments:
+
+```bash
+openssl rand -base64 32 | gh secret set AUTH_STATE_KEY --env staging
+openssl rand -base64 32 | gh secret set AUTH_STATE_KEY --env production
+```
+
+To replace the key, run the same commands again when no Playwright run is in progress. Without the key the tests still run, but every test job logs in by itself.
 
 ## `.vars` And Repository Variables
 

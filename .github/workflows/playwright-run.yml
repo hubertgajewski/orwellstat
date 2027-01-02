@@ -69,6 +69,8 @@ on:
         required: false
       ORWELLSTAT_DRAIN_TOKEN:
         required: false
+      AUTH_STATE_KEY:
+        required: false
 
 jobs:
   run:
@@ -111,14 +113,18 @@ jobs:
         run: sudo apt-get install -y libxml2-utils
       - name: Download auth state
         # `playwright-typescript.yml`'s `auth-setup` job authenticates once per project and
-        # uploads `.auth/{populated,empty}.json` as `auth-state-<id>` (#472). Downloading them
+        # uploads an encrypted copy of `.auth/` as `auth-state-<id>` (#472). Downloading it
         # here lets the test command pass `--no-deps`, which skips the in-leg `setup` project
         # so the matrix legs do not re-authenticate against staging on every shard.
         uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: auth-state-${{ inputs.id }}
-          path: playwright/typescript/.auth/
+          path: playwright/typescript/
+      - name: Decrypt auth state
+        run: bash scripts/auth-state.sh decrypt
+        env:
+          AUTH_STATE_KEY: ${{ secrets.AUTH_STATE_KEY }}
       - name: Validate auth state
         id: validate-auth-state
         # Failed-job reruns can reuse artifacts from an earlier attempt. Validate the downloaded
@@ -190,6 +196,8 @@ jobs:
           ORWELLSTAT_PASSWORD_EMPTY: ${{ secrets.ORWELLSTAT_PASSWORD_EMPTY }}
           BASIC_AUTH_USER: ${{ inputs.env == 'staging' && secrets.BASIC_AUTH_USER || '' }}
           BASIC_AUTH_PASSWORD: ${{ inputs.env == 'staging' && secrets.BASIC_AUTH_PASSWORD || '' }}
+      - name: Mask session cookies in logs
+        run: bash scripts/auth-state.sh mask
       - name: Run Playwright tests
         id: run-playwright-tests
         run: |

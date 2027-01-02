@@ -129,7 +129,7 @@ For what each spec covers, see [TEST_INVENTORY.md](TEST_INVENTORY.md).
 
 The setup project runs sequentially to avoid back-to-back login throttling. After login, it asserts that the rendered username matches the credential pair it just used, so swapped populated/empty credentials fail early. Metadata contains the generation timestamp, GitHub run identifiers, and storage-state labels only; it must not contain usernames, cookies, or credentials.
 
-CI test shards download the auth-state artifact and validate that all three files exist and that metadata is fresh before running with `--no-deps`. If a failed-job rerun reuses stale artifacts, the reusable test job reruns the setup project locally before starting the shard.
+CI test shards download and decrypt the auth-state artifact, then validate that all three files exist and that metadata is fresh before running with `--no-deps`. If the artifact is missing, cannot be decrypted, or is stale in a failed-job rerun, the reusable test job reruns the setup project locally before starting the shard.
 
 Browser projects default to `storageState: '.auth/populated.json'`. Empty-state specs opt in per file:
 
